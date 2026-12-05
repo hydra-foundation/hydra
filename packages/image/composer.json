@@ -75,10 +75,10 @@
         "php": ">=8.4",
         "ext-gd": "*",
         "ext-exif": "*",
-        "hydrakit/core": "^0.32",
-        "hydrakit/console": "^0.32",
-        "hydrakit/filesystem": "^0.32",
-        "hydrakit/view": "^0.32",
+        "hydrakit/core": "^0.33",
+        "hydrakit/console": "^0.33",
+        "hydrakit/filesystem": "^0.33",
+        "hydrakit/view": "^0.33",
         "psr/log": "^3.0"
     },
     "require-dev": {
@@ -88,7 +88,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "0.32.x-dev"
+            "dev-main": "0.33.x-dev"
         }
     }
 }
