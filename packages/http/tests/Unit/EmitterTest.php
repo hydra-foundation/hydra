@@ -68,6 +68,34 @@ final class EmitterTest extends TestCase
         $this->assertSame(substr($data, 10, Emitter::CHUNK + 5), $slice);
     }
 
+    /**
+     * A body that cannot be read in chunks is written as its string, and a
+     * file that shrank while it was being sent ends the body rather than
+     * spinning on reads that return nothing.
+     */
+    #[RunInSeparateProcess]
+    public function test_an_unreadable_body_and_a_shrunk_file_end_cleanly(): void
+    {
+        $psr17 = new Psr17Factory;
+        $file = tempnam(sys_get_temp_dir(), 'emit');
+        file_put_contents($file, str_repeat('x', 100));
+
+        $closed = new FileSlice($file, 0, 100);
+        $closed->close();
+
+        ob_start();
+        (new Emitter)->emit($psr17->createResponse(200)->withBody($closed));
+        $this->assertSame('', ob_get_clean());
+
+        $shrinking = new FileSlice($file, 50, 50);
+        file_put_contents($file, 'short');
+
+        ob_start();
+        (new Emitter)->emit($psr17->createResponse(206)->withBody($shrinking));
+        $this->assertSame('', ob_get_clean());
+        unlink($file);
+    }
+
     #[RunInSeparateProcess]
     public function test_a_name_replaces_on_its_first_value_and_appends_after_it(): void
     {
