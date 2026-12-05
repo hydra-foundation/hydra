@@ -12,6 +12,7 @@ enum Status: int
     case Ok = 200;
     case Created = 201;
     case NoContent = 204;
+    case PartialContent = 206;
     case MovedPermanently = 301;
     case Found = 302;
     case NotModified = 304;
@@ -20,6 +21,7 @@ enum Status: int
     case Forbidden = 403;
     case NotFound = 404;
     case MethodNotAllowed = 405;
+    case RangeNotSatisfiable = 416;
     case UnprocessableEntity = 422;
     case TooManyRequests = 429;
     case InternalServerError = 500;
@@ -32,6 +34,7 @@ enum Status: int
             self::Ok => 'OK',
             self::Created => 'Created',
             self::NoContent => 'No Content',
+            self::PartialContent => 'Partial Content',
             self::MovedPermanently => 'Moved Permanently',
             self::Found => 'Found',
             self::NotModified => 'Not Modified',
@@ -40,6 +43,7 @@ enum Status: int
             self::Forbidden => 'Forbidden',
             self::NotFound => 'Not Found',
             self::MethodNotAllowed => 'Method Not Allowed',
+            self::RangeNotSatisfiable => 'Range Not Satisfiable',
             self::UnprocessableEntity => 'Unprocessable Entity',
             self::TooManyRequests => 'Too Many Requests',
             self::InternalServerError => 'Internal Server Error',

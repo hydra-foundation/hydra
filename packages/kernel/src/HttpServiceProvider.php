@@ -18,6 +18,7 @@ use Hydra\Http\HttpKernel;
 use Hydra\Http\Pipeline;
 use Hydra\Http\PlainTextErrorRenderer;
 use Hydra\Http\Release;
+use Hydra\Http\Sendfile;
 use Hydra\Http\Responder;
 use Hydra\Http\RouteCache;
 use Hydra\Http\RouteScanner;
@@ -55,12 +56,17 @@ final class HttpServiceProvider extends ServiceProvider
         // any class it could try to autowire.
         $container->singleton(Release::class, fn () => new Release(''));
 
+        // PHP sends files until the app binds its own, with nginx and its
+        // internal locations.
+        $container->singleton(Sendfile::class, fn () => new Sendfile);
+
         $container->singleton(Responder::class, function () use ($container) {
             return new Responder(
                 $container->get(ResponseFactoryInterface::class),
                 $container->get(StreamFactoryInterface::class),
                 $container->get(CspNonce::class),
                 $container->get(Release::class),
+                $container->get(Sendfile::class),
             );
         });
 

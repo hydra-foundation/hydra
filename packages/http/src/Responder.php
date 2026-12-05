@@ -29,6 +29,10 @@ final class Responder
          * makes every page new, and saying whether to answer 304s at all.
          */
         private readonly ?Release $release = null,
+        /**
+         * OPTIONAL: how file() hands a file over. Without one PHP sends it.
+         */
+        private readonly Sendfile $sendfile = new Sendfile,
     ) {}
 
     public function text(string $body, int|Status $status = Status::Ok): ResponseInterface
@@ -132,6 +136,86 @@ final class Responder
         return $this->make($body, Status::Ok, $contentType)
             ->withHeader('Content-Disposition', ContentDisposition::header(ContentDisposition::ATTACHMENT, $filename))
             ->withHeader('Content-Length', (string) strlen($body));
+    }
+
+    /**
+     * A file on disk as the response, for a file the app has already decided
+     * this request may have. Behind nginx, under a configured location, it is
+     * an X-Accel-Redirect and nginx sends it. Otherwise PHP does, streamed:
+     * a 200 with the whole file, a 206 for one range (If-Range honoured), a
+     * 416 for a range past the end, and a 304 when the request's validators
+     * match. Several ranges in one Range header get the whole file.
+     *
+     * $downloadAs makes it an attachment saved under that name; without it the
+     * file is inline. $cacheControl defaults to private and revalidated, since
+     * a file worth guarding with PHP is usually not a shared cache's to keep.
+     */
+    public function file(
+        ServerRequestInterface $request,
+        string $path,
+        string $contentType,
+        ?string $downloadAs = null,
+        string $cacheControl = 'private, no-cache',
+    ): ResponseInterface {
+        clearstatcache(true, $path);
+
+        if (!is_file($path) || !is_readable($path)) {
+            throw new \RuntimeException("Responder::file() was given {$path}, which is not a readable file. Answer a 404 before calling it.");
+        }
+
+        $response = $this->responses->createResponse(Status::toInt(Status::Ok))
+            ->withHeader('Content-Type', $contentType)
+            ->withHeader('Cache-Control', $cacheControl);
+
+        if ($downloadAs !== null) {
+            $response = $response->withHeader('Content-Disposition', ContentDisposition::header(ContentDisposition::ATTACHMENT, $downloadAs));
+        }
+
+        $internal = $this->sendfile->internalUri($path);
+
+        if ($internal !== null) {
+            // nginx keeps Content-Type, Cache-Control and Content-Disposition
+            // from this response and works out length, ranges and validators
+            // from the file.
+            return $response->withHeader('X-Accel-Redirect', $internal);
+        }
+
+        $size = (int) filesize($path);
+        $mtime = (int) filemtime($path);
+        $etag = sprintf('"%x-%x"', $mtime, $size);
+        $lastModified = gmdate('D, d M Y H:i:s', $mtime) . ' GMT';
+
+        $response = $response
+            ->withHeader('Accept-Ranges', 'bytes')
+            ->withHeader('ETag', $etag)
+            ->withHeader('Last-Modified', $lastModified);
+
+        if (ConditionalGet::fresh($request, $etag, $lastModified)) {
+            return $response->withStatus(Status::toInt(Status::NotModified))->withBody($this->streams->createStream(''));
+        }
+
+        $ifRange = $request->getHeaderLine('If-Range');
+        $range = ($ifRange === '' || $ifRange === $etag || $ifRange === $lastModified)
+            ? Sendfile::range($request->getHeaderLine('Range'), $size)
+            : null;
+
+        if ($range === false) {
+            return $response->withStatus(Status::toInt(Status::RangeNotSatisfiable))
+                ->withHeader('Content-Range', "bytes */{$size}")
+                ->withBody($this->streams->createStream(''));
+        }
+
+        if ($range === null) {
+            return $response->withHeader('Content-Length', (string) $size)
+                ->withBody(new FileSlice($path, 0, $size));
+        }
+
+        [$start, $end] = $range;
+
+        return $response->withStatus(Status::toInt(Status::PartialContent))
+            ->withHeader('Content-Range', "bytes {$start}-{$end}/{$size}")
+            ->withHeader('Content-Length', (string) ($end - $start + 1))
+            ->withBody(new FileSlice($path, $start, $end - $start + 1));
     }
 
     public function noContent(int|Status $status = Status::NoContent): ResponseInterface
