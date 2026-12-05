@@ -251,6 +251,8 @@ final class SessionGuardSignInTest extends TestCase
                 return $this->inner->revokeAll($user, $except);
             }
 
+            public function remember(string $id, string $hash, DateTimeImmutable $until): void {}
+
             public function prune(DateTimeImmutable $before): int
             {
                 return 0;

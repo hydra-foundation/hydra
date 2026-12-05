@@ -22,11 +22,15 @@ final readonly class AuthConfig
     /**
      * @param int $resetTtl seconds a password reset link stays valid
      * @param int $verifyTtl seconds an email verification link stays valid
+     * @param int $rememberTtl seconds "remember me" keeps a browser signed in
+     * @param string $rememberCookie the remember-me cookie's name
      */
     public function __construct(
         public int $hashCost = 12,
         public int $resetTtl = 3600,
         public int $verifyTtl = 86400,
+        public int $rememberTtl = SessionGuard::REMEMBER_TTL,
+        public string $rememberCookie = 'hydra_remember',
     ) {
         // A cost outside bcrypt's range makes password_hash emit a warning and
         // return false, a non-hash that would later fail every verify(). Fail
@@ -41,7 +45,11 @@ final readonly class AuthConfig
             ));
         }
 
-        foreach (['resetTtl' => $resetTtl, 'verifyTtl' => $verifyTtl] as $name => $ttl) {
+        if (preg_match('/^[A-Za-z0-9_-]+$/', $rememberCookie) !== 1) {
+            throw new InvalidArgumentException("Auth rememberCookie is a cookie name of letters, digits, _ and -; got \"{$rememberCookie}\".");
+        }
+
+        foreach (['resetTtl' => $resetTtl, 'verifyTtl' => $verifyTtl, 'rememberTtl' => $rememberTtl] as $name => $ttl) {
             if ($ttl < 1) {
                 throw new InvalidArgumentException("Auth {$name} must be at least 1 second; got {$ttl}.");
             }
@@ -54,6 +62,8 @@ final readonly class AuthConfig
             hashCost: $env->int('AUTH_HASH_COST', 12),
             resetTtl: $env->int('AUTH_RESET_TTL', 3600),
             verifyTtl: $env->int('AUTH_VERIFY_TTL', 86400),
+            rememberTtl: $env->int('AUTH_REMEMBER_TTL', SessionGuard::REMEMBER_TTL),
+            rememberCookie: $env->string('AUTH_REMEMBER_COOKIE', 'hydra_remember'),
         );
     }
 }

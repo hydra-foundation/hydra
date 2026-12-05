@@ -13,6 +13,7 @@ use Hydra\Auth\Events\Attempting;
 use Hydra\Auth\Events\LoggedIn;
 use Hydra\Auth\Events\LoggedOut;
 use Hydra\Auth\Events\LoginFailed;
+use Hydra\Auth\Events\Remembered;
 use Hydra\Session\Contracts\SessionInterface;
 use LogicException;
 use Psr\Clock\ClockInterface;
@@ -49,12 +50,21 @@ final class SessionGuard implements GuardInterface
     /** What a store is promised to fit; a longer agent is cut, not refused. */
     private const MAX_USER_AGENT = 255;
 
+    /** How long remember() keeps a browser signed in, unless told otherwise: 30 days. */
+    public const REMEMBER_TTL = 2_592_000;
+
+    /** The cookie's shape: the sign-in's id, a dot, and 256 random bits. */
+    private const REMEMBER_COOKIE = '/^([0-9a-f]{32})\.([0-9a-f]{64})$/';
+
     /** Per-request cache of the resolved user; $resolved distinguishes "null" from "not looked up yet". */
     private ?AuthenticatableInterface $cachedUser = null;
     private bool $resolved = false;
 
     /** The record user() found this sign-in's to be, when there is a store. */
     private ?SignIn $signIn = null;
+
+    /** What the remember-me cookie becomes on this response, if anything. */
+    private ?RememberCookie $rememberCookie = null;
 
     /**
      * $signIns and $clock are OPTIONAL, and come as a pair: bound, every login
@@ -118,6 +128,7 @@ final class SessionGuard implements GuardInterface
             // so a list of sign-ins shows only ones that still work.
             $this->revokeHeld();
             $this->session->clear();
+            $this->rememberCookie = RememberCookie::forget();
 
             return $this->cachedUser = null;
         }
@@ -125,6 +136,7 @@ final class SessionGuard implements GuardInterface
         if (!$this->recorded($user)) {
             // Revoked: flushed for the same reason as a changed password.
             $this->session->clear();
+            $this->rememberCookie = RememberCookie::forget();
 
             return $this->cachedUser = null;
         }
@@ -268,13 +280,105 @@ final class SessionGuard implements GuardInterface
         $this->session->regenerate();
         $this->stamp($user);
 
+        $this->cachedUser = $user;
+        $this->resolved = true;
+
         if ($passwordChanged && $this->signIns !== null) {
             $held = $this->session->get(self::SIGN_IN_KEY);
             $this->signIns->revokeAll($user, except: is_string($held) ? $held : null);
+
+            // This browser's cookie was made against the old password and
+            // would no longer match; if it was remembered, it gets a new one
+            // for the time it had left.
+            $signIn = is_string($held) && $held !== '' ? $this->signIns->find($held) : null;
+
+            if ($signIn !== null && $this->clock !== null && $signIn->rememberedAt($this->clock->now())) {
+                $this->signIn = $signIn;
+                $this->issueRemember($user, $signIn, $signIn->rememberUntil);
+            }
+        }
+    }
+
+    /**
+     * Keep this browser signed in after its session ends, for $seconds: the
+     * sign-in is remembered, and the response carries a cookie that starts a
+     * new session on it (RememberMeMiddleware sets it). Call it after login()
+     * when the visitor asked to be remembered.
+     *
+     * The cookie stops working when it expires, when the sign-in is revoked
+     * (signing out, the list of sign-ins, signing out everywhere), and when
+     * the password changes, since the validator is hashed with it.
+     */
+    public function remember(int $seconds = self::REMEMBER_TTL): void
+    {
+        if ($this->signIns === null || $this->clock === null) {
+            throw new LogicException('Remember me is kept on the sign-in record; bind a SignInStoreInterface (and a clock) to use it.');
         }
 
+        if ($seconds < 1) {
+            throw new LogicException("A browser is remembered for at least a second; got {$seconds}.");
+        }
+
+        $user = $this->user();
+        $signIn = $this->signIn;
+
+        if ($user === null || $signIn === null) {
+            throw new LogicException('remember() keeps the signed-in user signed in; call it after login().');
+        }
+
+        $this->issueRemember($user, $signIn, $this->clock->now()->modify("+{$seconds} seconds"));
+    }
+
+    /**
+     * Sign in again from a remember-me cookie, when the session has none:
+     * a new session id on the same sign-in record, as login() would make.
+     * False, with nothing changed, for a cookie that is malformed, expired,
+     * revoked, made before a password change, or not this sign-in's.
+     */
+    public function restore(#[\SensitiveParameter] string $cookie): bool
+    {
+        if ($this->signIns === null || $this->clock === null || preg_match(self::REMEMBER_COOKIE, $cookie, $m) !== 1) {
+            return false;
+        }
+
+        $signIn = $this->signIns->find($m[1]);
+
+        if ($signIn === null || !$signIn->rememberedAt($this->clock->now())) {
+            return false;
+        }
+
+        $user = $this->provider->byIdentifier($signIn->userId);
+
+        // Compared even when the user is gone, so a miss costs the same.
+        $expected = (string) $signIn->rememberHash;
+        $given = self::rememberHash($m[2], $user?->getAuthPassword() ?? '');
+
+        if (!hash_equals($expected, $given) || $user === null) {
+            return false;
+        }
+
+        $this->session->regenerate();
+        $this->session->set(self::SESSION_KEY, $user->getAuthIdentifier());
+        $this->session->set(self::SIGN_IN_KEY, $signIn->id);
+        $this->stamp($user);
+
+        $this->signIn = $signIn;
         $this->cachedUser = $user;
         $this->resolved = true;
+
+        $this->events?->dispatch(new Remembered($user, $signIn->id));
+
+        return true;
+    }
+
+    /**
+     * What the remember-me cookie should become on this response: set by
+     * remember() and refresh(), removed by logout() and by a sign-in found
+     * revoked; null to leave it as it is.
+     */
+    public function rememberCookie(): ?RememberCookie
+    {
+        return $this->rememberCookie;
     }
 
     public function logout(): void
@@ -285,6 +389,7 @@ final class SessionGuard implements GuardInterface
 
         $this->revokeHeld();
         $this->signIn = null;
+        $this->rememberCookie = RememberCookie::forget();
 
         // Flush EVERYTHING, not just the auth marker, as OWASP asks on any
         // privilege drop: anything a controller stashed during the authenticated
@@ -355,6 +460,25 @@ final class SessionGuard implements GuardInterface
         if ($this->signIns !== null && is_string($id) && $id !== '') {
             $this->signIns->revoke($id);
         }
+    }
+
+    private function issueRemember(AuthenticatableInterface $user, SignIn $signIn, \DateTimeImmutable $until): void
+    {
+        \assert($this->signIns !== null);
+
+        $validator = bin2hex(random_bytes(32));
+        $this->signIns->remember($signIn->id, self::rememberHash($validator, $user->getAuthPassword()), $until);
+        $this->rememberCookie = new RememberCookie("{$signIn->id}.{$validator}", $until);
+    }
+
+    /**
+     * Only this is stored, never the validator. The password hash is mixed in,
+     * so a password changed anywhere ends every remembered browser, as it ends
+     * every session.
+     */
+    private static function rememberHash(#[\SensitiveParameter] string $validator, string $passwordHash): string
+    {
+        return hash('sha256', $validator . "\n" . SignedToken::digest($passwordHash));
     }
 
     private function stamp(AuthenticatableInterface $user): void

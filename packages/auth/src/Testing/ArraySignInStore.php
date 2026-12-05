@@ -42,7 +42,16 @@ final class ArraySignInStore implements SignInStoreInterface
         $signIn = $this->signIns[$id] ?? null;
 
         if ($signIn !== null) {
-            $this->signIns[$id] = new SignIn($signIn->id, $signIn->userId, $signIn->createdAt, $at, $ip, $userAgent);
+            $this->signIns[$id] = new SignIn($signIn->id, $signIn->userId, $signIn->createdAt, $at, $ip, $userAgent, $signIn->rememberHash, $signIn->rememberUntil);
+        }
+    }
+
+    public function remember(string $id, string $hash, DateTimeImmutable $until): void
+    {
+        $signIn = $this->signIns[$id] ?? null;
+
+        if ($signIn !== null) {
+            $this->signIns[$id] = new SignIn($signIn->id, $signIn->userId, $signIn->createdAt, $signIn->lastSeenAt, $signIn->ip, $signIn->userAgent, $hash, $until);
         }
     }
 
@@ -71,7 +80,10 @@ final class ArraySignInStore implements SignInStoreInterface
     public function prune(DateTimeImmutable $before): int
     {
         $count = count($this->signIns);
-        $this->signIns = array_filter($this->signIns, static fn (SignIn $s): bool => $s->lastSeenAt >= $before);
+        $this->signIns = array_filter(
+            $this->signIns,
+            static fn (SignIn $s): bool => $s->lastSeenAt >= $before || ($s->rememberUntil !== null && $s->rememberUntil > $before),
+        );
 
         return $count - count($this->signIns);
     }

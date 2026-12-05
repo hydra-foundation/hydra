@@ -7,6 +7,7 @@ namespace Hydra\Auth\Tests\Unit;
 use Hydra\Auth\Events\Attempting;
 use Hydra\Auth\Events\EmailVerified;
 use Hydra\Auth\Events\LoggedIn;
+use Hydra\Auth\Events\Remembered;
 use Hydra\Auth\Events\LoggedOut;
 use Hydra\Auth\Events\LoginFailed;
 use Hydra\Auth\Events\PasswordReset;
@@ -67,6 +68,13 @@ final class LogAuthEventsListenerTest extends TestCase
         $this->listener->onLoggedIn(new LoggedIn(new FakeUser(42)));
 
         $this->assertSame(['info', 'auth.login', ['user' => 42]], $this->logger->records[0]);
+    }
+
+    public function test_remembered_logs_at_info_with_the_identifier_and_the_sign_in(): void
+    {
+        $this->listener->onRemembered(new Remembered(new FakeUser(42), str_repeat('a', 32)));
+
+        $this->assertSame(['info', 'auth.remembered', ['user' => 42, 'sign_in' => str_repeat('a', 32)]], $this->logger->records[0]);
     }
 
     public function test_logged_out_logs_at_info_with_the_prior_identifier(): void
