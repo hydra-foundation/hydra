@@ -134,4 +134,55 @@ abstract class SignInStoreContractTestCase extends TestCase
         $this->assertNotNull($store->find(self::id('b')), 'seen exactly at the boundary');
         $this->assertNotNull($store->find(self::id('c')), 'old, but seen since');
     }
+
+    public function test_remember_keeps_the_hash_and_its_expiry_on_the_sign_in(): void
+    {
+        $store = $this->store();
+        $store->create(self::id('a'), $this->user(), self::at('2026-09-29 10:00:00'));
+        $hash = str_repeat('f', 64);
+
+        $store->remember(self::id('a'), $hash, self::at('2026-10-29 10:00:00'));
+
+        $found = $store->find(self::id('a'));
+        $this->assertNotNull($found);
+        $this->assertSame($hash, $found->rememberHash);
+        $this->assertSame(self::at('2026-10-29 10:00:00')->getTimestamp(), $found->rememberUntil?->getTimestamp());
+
+        // Touching it keeps it remembered, and remembering again replaces it.
+        $store->touch(self::id('a'), self::at('2026-09-30 10:00:00'), '203.0.113.7', 'Firefox');
+        $store->remember(self::id('a'), str_repeat('e', 64), self::at('2026-10-30 10:00:00'));
+        $found = $store->find(self::id('a'));
+        $this->assertSame(str_repeat('e', 64), $found?->rememberHash);
+        $this->assertSame('203.0.113.7', $found->ip);
+
+        $this->assertSame([self::id('a')], array_map(static fn (SignIn $s): string => $s->id, $store->forUser($this->user())));
+        $this->assertSame(str_repeat('e', 64), $store->forUser($this->user())[0]->rememberHash);
+    }
+
+    public function test_a_sign_in_not_remembered_says_so_and_remembering_a_missing_one_does_nothing(): void
+    {
+        $store = $this->store();
+        $store->create(self::id('a'), $this->user(), self::at('2026-09-29 10:00:00'));
+
+        $store->remember(self::id('z'), str_repeat('f', 64), self::at('2026-10-29 10:00:00'));
+
+        $this->assertNull($store->find(self::id('z')));
+        $this->assertNull($store->find(self::id('a'))?->rememberHash);
+        $this->assertNull($store->find(self::id('a'))?->rememberUntil);
+    }
+
+    public function test_prune_keeps_a_sign_in_remembered_past_the_boundary(): void
+    {
+        $store = $this->store();
+        $store->create(self::id('a'), $this->user(), self::at('2026-09-01 10:00:00'));
+        $store->create(self::id('b'), $this->user(), self::at('2026-09-01 10:00:00'));
+        $store->create(self::id('c'), $this->user(), self::at('2026-09-01 10:00:00'));
+        $store->remember(self::id('a'), str_repeat('f', 64), self::at('2026-10-01 10:00:00'));
+        $store->remember(self::id('b'), str_repeat('f', 64), self::at('2026-09-20 10:00:00'));
+
+        $this->assertSame(2, $store->prune(self::at('2026-09-29 10:00:00')));
+        $this->assertNotNull($store->find(self::id('a')), 'idle, but remembered until after the boundary');
+        $this->assertNull($store->find(self::id('b')), 'its remembering ran out before the boundary');
+        $this->assertNull($store->find(self::id('c')));
+    }
 }
