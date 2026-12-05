@@ -11,9 +11,6 @@ use Hydra\Core\Testing\FakeContainer;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Http\Message\ResponseFactoryInterface;
-use Psr\Http\Message\ServerRequestFactoryInterface;
-use Psr\Http\Message\StreamFactoryInterface;
 
 /**
  * Proves this provider alone fills every PSR-7 seam the kernel consumes: the
@@ -37,10 +34,13 @@ final class NyholmServiceProviderTest extends TestCase
         $factory = $this->container->get(Psr17Factory::class);
 
         $this->assertInstanceOf(Psr17Factory::class, $factory);
-        // One factory instance serves every PSR-17 role.
-        $this->assertSame($factory, $this->container->get(ResponseFactoryInterface::class));
-        $this->assertSame($factory, $this->container->get(StreamFactoryInterface::class));
-        $this->assertSame($factory, $this->container->get(ServerRequestFactoryInterface::class));
+        // One factory instance serves every PSR-17 role, the two an outgoing
+        // client needs (request, URI) and uploaded files included.
+        foreach (NyholmServiceProvider::FACTORIES as $interface) {
+            $this->assertSame($factory, $this->container->get($interface), $interface);
+        }
+
+        $this->assertCount(6, NyholmServiceProvider::FACTORIES, 'PSR-17 has six factory interfaces');
     }
 
     public function test_binds_the_request_provider_seam_to_the_nyholm_adapter(): void
