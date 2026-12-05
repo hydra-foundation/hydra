@@ -53,8 +53,11 @@ final class SessionGuard implements GuardInterface
     /** How long remember() keeps a browser signed in, unless told otherwise: 30 days. */
     public const REMEMBER_TTL = 2_592_000;
 
-    /** The cookie's shape: the sign-in's id, a dot, and 256 random bits. */
-    private const REMEMBER_COOKIE = '/^([0-9a-f]{32})\.([0-9a-f]{64})$/';
+    /**
+     * The cookie's shape: the sign-in's id, a dot, and 256 random bits. D, so
+     * $ is the very end and not also the place before a trailing newline.
+     */
+    private const REMEMBER_COOKIE = '/^([0-9a-f]{32})\.([0-9a-f]{64})$/D';
 
     /** Per-request cache of the resolved user; $resolved distinguishes "null" from "not looked up yet". */
     private ?AuthenticatableInterface $cachedUser = null;

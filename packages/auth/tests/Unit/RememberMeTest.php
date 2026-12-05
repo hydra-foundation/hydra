@@ -120,7 +120,7 @@ final class RememberMeTest extends TestCase
     {
         [$cookie, $signInId] = $this->signInRemembered();
 
-        foreach ([$signInId . '.' . str_repeat('0', 64), $signInId, 'x.y', '', $cookie . 'a', strtoupper($cookie)] as $bad) {
+        foreach ([$signInId . '.' . str_repeat('0', 64), $signInId, 'x.y', '', $cookie . 'a', strtoupper($cookie), $cookie . "\n"] as $bad) {
             $this->assertFalse($this->guard($this->session())->restore($bad), $bad);
         }
     }
@@ -317,6 +317,12 @@ final class RememberMeTest extends TestCase
     {
         $this->assertSame(2_592_000, (new AuthConfig)->rememberTtl);
         $this->assertSame('hydra_remember', (new AuthConfig)->rememberCookie);
+
+        try {
+            new AuthConfig(rememberCookie: "hydra_remember\n");
+            $this->fail('a trailing newline was accepted');
+        } catch (\InvalidArgumentException) {
+        }
 
         $this->expectException(\InvalidArgumentException::class);
         new AuthConfig(rememberCookie: 'bad name;');
