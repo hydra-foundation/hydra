@@ -38,13 +38,14 @@ DIR="${HYDRA_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 BRANCH="main"
 REPOS=(hydra app)
 
-# Every package repository the split regenerates. Declared here rather than
-# beside the wait loop because the plan counts it before printing, and a count
-# that has to be kept in step by hand is one that drifts the next time a
-# package is added.
-PACKAGES=(admin auth authorization broadcast cache commonmark console core csrf database event filesystem http
-          image kernel log mail nyholm php-di queue scheduler seo session symfony-console throttle
-          validation view)
+# Every package repository the split regenerates: one per packages/*
+# directory, as split.yml mirrors them. Read from the tree rather than kept by
+# hand: a hand-kept list missed http-client in 0.33.0's dry run, and a package
+# missing from it is one the release never waits for on Packagist.
+PACKAGES=()
+if [ -d "$DIR/hydra/packages" ]; then
+    mapfile -t PACKAGES < <(cd "$DIR/hydra/packages" && ls -d -- */ | tr -d /)
+fi
 
 VERSION=""
 DO_PUSH=0
@@ -186,6 +187,7 @@ for repo in "${REPOS[@]}"; do
         problems+=("$repo: no origin/$BRANCH")
     fi
 done
+
 
 # REDIS_REQUIRED turns "no Redis, skipped" into a failure, and without it a
 # green run here says nothing about the store the rate limiter rests on: the
