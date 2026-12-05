@@ -199,6 +199,14 @@ jobs:
           extensions: pdo, pdo_sqlite, redis, sodium, gd, exif
           coverage: none
 
+      # On a pull request the checkout is a detached merge commit, which
+      # Composer versions as dev-<sha>: the dev-main => 0.N.x-dev branch alias
+      # never applies, and every package's ^0.N on its siblings fails to
+      # resolve. Naming the commit main gives it the version it has on main.
+      - name: Version the checkout as main
+        working-directory: hydra
+        run: git switch --force-create main
+
       # update, not install: the committed lock holds released packages, and
       # the whole point of this job is to run the skeleton against the
       # framework as this pull request leaves it.
