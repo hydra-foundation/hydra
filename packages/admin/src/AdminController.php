@@ -347,7 +347,9 @@ final class AdminController
         $widget = $dashboard instanceof DashboardScreen ? $dashboard->card($key) : null;
         $action = $widget?->actionNamed($name);
 
-        if ($widget === null || $action === null) {
+        // The instanceof again, though a widget implies it: PHPStan 2.4 no
+        // longer carries that through the ternary above.
+        if (!$dashboard instanceof DashboardScreen || $widget === null || $action === null) {
             throw new NotFoundException;
         }
 
