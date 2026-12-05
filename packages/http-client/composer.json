@@ -1,0 +1,69 @@
+{
+    "name": "hydrakit/http-client",
+    "description": "A PSR-18 HTTP client for Hydra, on curl: http and https only, short timeouts, and a scripted fake for tests.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://hydra.williamhleucka.com",
+    "autoload": {
+        "psr-4": {
+            "Hydra\\HttpClient\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Hydra\\HttpClient\\Tests\\": "tests/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../core",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "../nyholm",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "../http",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "authors": [
+        {
+            "name": "William Hleucka",
+            "email": "william.hleucka@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.4",
+        "ext-curl": "*",
+        "hydrakit/core": "^0.32",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^2.0"
+    },
+    "require-dev": {
+        "hydrakit/nyholm": "^0.32",
+        "phpunit/phpunit": "^11.0"
+    },
+    "suggest": {
+        "hydrakit/nyholm": "Binds the PSR-17 factories the client builds its responses with.",
+        "phpunit/phpunit": "Testing\\FakeClient's assertions use it."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.32.x-dev"
+        }
+    }
+}
