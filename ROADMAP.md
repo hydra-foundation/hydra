@@ -313,6 +313,12 @@ has every block it needs. Comments wait on the item below.
   metadata, never scaled up, a megapixel limit checked before decoding;
   `image:variants` makes them in a deploy and `--prune` clears stale ones.
   Admin thumbnails from the copies, and the private disk, are next.
+- **Done (0.33.0): files, outgoing calls, remember me**, from the Soprano
+  port. `Responder::file()` hands a file to nginx with `X-Accel-Redirect`, or
+  sends it from PHP with ranges and 304s, and the emitter streams every body
+  in chunks. The new `hydrakit/http-client` is a PSR-18 client on curl with a
+  scripted fake. Remember me is kept on the sign-in record, so whatever ends
+  a sign-in ends it too.
 
 ### M4. Conversations
 
@@ -348,10 +354,6 @@ Building blocks with a case of their own and no milestone yet:
   remote disk such as S3, where listing is slow and billed. It would live in
   `admin`, so `filesystem` stays free of the database.
 
-- **Sendfile**: `Responder` hands a file to nginx with `X-Accel-Redirect`,
-  and nginx answers `Range` and `304` itself. A PHP `206 Partial Content`
-  fallback covers the dev server. For any app that serves large files.
-- **An HTTP client** (PSR-18), for any app that calls another service.
 - **Lazy sessions**: start the session only when something reads or writes
   it, so a public page with no form sends no cookie and a shared cache or a
   CDN can keep it. Touches CSRF and sign-in, so a spec of its own.
@@ -367,7 +369,6 @@ Building blocks with a case of their own and no milestone yet:
   from `hydrakit/scheduler`'s run log, as the queue has `QueueChanged`.
   Files needs the admin's `Uploads` to know the Files module's slug, or the
   application to publish around every upload.
-- **Remember me**: "stay signed in on this device", as an opt-in in `auth`.
 - **After commit**: `ConnectionInterface::afterCommit(fn)`, run at once
   outside a transaction, so a publish inside one waits for the commit. Today
   the rule is documented (live.php: publish after the write commits) and no
@@ -383,9 +384,10 @@ Building blocks with a case of their own and no milestone yet:
 Not planned. Written down so the reasoning is not lost.
 
 - **Port Soprano off Echo.** Soprano is a self-hosted music server (about 25
-  tables). The port would lean on the backlog above: sendfile, the HTTP
-  client and long jobs. What stays Soprano's own: sync, transcoding, the
-  player, radio, auto-playlists and its admin modules. Soprano should change
+  tables). Sendfile, the HTTP client and remember me came from it (0.33.0);
+  long jobs with progress are still in the backlog above. What stays
+  Soprano's own: sync, transcoding, the player, radio, auto-playlists and its
+  admin modules. Soprano should change
   where it made choices Hydra would not. For example, it keeps listeners
   apart from admin users but then added `is_admin` to listeners anyway, so
   one users table is the fix, not two guards in Hydra.
