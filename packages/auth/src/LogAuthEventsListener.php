@@ -7,6 +7,7 @@ namespace Hydra\Auth;
 use Hydra\Auth\Events\Attempting;
 use Hydra\Auth\Events\EmailVerified;
 use Hydra\Auth\Events\LoggedIn;
+use Hydra\Auth\Events\Remembered;
 use Hydra\Auth\Events\LoggedOut;
 use Hydra\Auth\Events\LoginFailed;
 use Hydra\Auth\Events\PasswordReset;
@@ -39,6 +40,12 @@ final class LogAuthEventsListener
     public function onLoggedIn(LoggedIn $event): void
     {
         $this->logger->info('auth.login', ['user' => $event->user->getAuthIdentifier()]);
+    }
+
+    /** The sign-in id, not the cookie: it names the record a list can revoke. */
+    public function onRemembered(Remembered $event): void
+    {
+        $this->logger->info('auth.remembered', ['user' => $event->user->getAuthIdentifier(), 'sign_in' => $event->signInId]);
     }
 
     public function onLoggedOut(LoggedOut $event): void

@@ -180,6 +180,8 @@ final class TrackSignInMiddlewareTest extends TestCase
                 return 0;
             }
 
+            public function remember(string $id, string $hash, DateTimeImmutable $until): void {}
+
             public function prune(DateTimeImmutable $before): int
             {
                 return 0;
