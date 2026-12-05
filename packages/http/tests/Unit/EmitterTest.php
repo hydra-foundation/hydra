@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Hydra\Http\Tests\Unit;
 
 use Hydra\Http\Emitter;
+use Hydra\Http\FileSlice;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -35,6 +36,36 @@ final class EmitterTest extends TestCase
         $output = ob_get_clean();
 
         $this->assertSame('hello world', $output);
+    }
+
+    /**
+     * A body larger than a chunk comes out whole and in order, from the start
+     * even when the stream was left at its end, and a file body is read from
+     * disk as it goes rather than copied first.
+     */
+    #[RunInSeparateProcess]
+    public function test_a_large_body_is_emitted_in_chunks_from_the_start(): void
+    {
+        $psr17 = new Psr17Factory;
+        $data = random_bytes(Emitter::CHUNK * 3 + 17);
+        $stream = $psr17->createStream($data);
+        $stream->getContents(); // left at the end
+
+        ob_start();
+        (new Emitter)->emit($psr17->createResponse(200)->withBody($stream));
+        $output = ob_get_clean();
+
+        $this->assertSame($data, $output);
+
+        $file = tempnam(sys_get_temp_dir(), 'emit');
+        file_put_contents($file, $data);
+
+        ob_start();
+        (new Emitter)->emit($psr17->createResponse(206)->withBody(new FileSlice($file, 10, Emitter::CHUNK + 5)));
+        $slice = ob_get_clean();
+        unlink($file);
+
+        $this->assertSame(substr($data, 10, Emitter::CHUNK + 5), $slice);
     }
 
     #[RunInSeparateProcess]

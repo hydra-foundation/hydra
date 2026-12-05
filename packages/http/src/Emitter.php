@@ -14,6 +14,8 @@ use Psr\Http\Message\ResponseInterface;
  */
 final class Emitter implements EmitterInterface
 {
+    public const CHUNK = 65536;
+
     /** @var \Closure(string, bool, int=): void */
     private readonly \Closure $header;
 
@@ -55,6 +57,33 @@ final class Emitter implements EmitterInterface
             }
         }
 
-        echo $response->getBody();
+        // In chunks, from the start: a file sent by Responder::file() is
+        // never read into memory whole, and a client that went away stops
+        // the reading.
+        $body = $response->getBody();
+
+        if ($body->isSeekable()) {
+            $body->rewind();
+        }
+
+        if (!$body->isReadable()) {
+            echo $body;
+
+            return;
+        }
+
+        while (!$body->eof()) {
+            $chunk = $body->read(self::CHUNK);
+
+            if ($chunk === '') {
+                break;
+            }
+
+            echo $chunk;
+
+            if (connection_aborted() === 1) {
+                break;
+            }
+        }
     }
 }
