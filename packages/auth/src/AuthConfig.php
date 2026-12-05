@@ -45,7 +45,9 @@ final readonly class AuthConfig
             ));
         }
 
-        if (preg_match('/^[A-Za-z0-9_-]+$/', $rememberCookie) !== 1) {
+        // D: a name ending in a newline would otherwise pass, and break every
+        // Set-Cookie header it went into.
+        if (preg_match('/^[A-Za-z0-9_-]+$/D', $rememberCookie) !== 1) {
             throw new InvalidArgumentException("Auth rememberCookie is a cookie name of letters, digits, _ and -; got \"{$rememberCookie}\".");
         }
 
