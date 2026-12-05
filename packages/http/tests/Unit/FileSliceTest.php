@@ -70,6 +70,42 @@ final class FileSliceTest extends TestCase
         $slice->write('x');
     }
 
+    public function test_detach_hands_over_the_open_handle_and_ends_the_slice(): void
+    {
+        $slice = new FileSlice($this->file, 2, 4);
+        $this->assertNull($slice->detach(), 'nothing opened before the first read');
+
+        $open = new FileSlice($this->file, 2, 4);
+        $this->assertSame('23', $open->read(2));
+        $handle = $open->detach();
+        $this->assertIsResource($handle);
+        $this->assertSame('45', fread($handle, 2), 'positioned where the slice left off');
+        fclose($handle);
+
+        $this->assertFalse($open->isSeekable());
+        $this->expectException(\RuntimeException::class);
+        $open->read(1);
+    }
+
+    public function test_close_releases_an_open_file(): void
+    {
+        $slice = new FileSlice($this->file, 0, 4);
+        $slice->read(1);
+        $slice->close();
+
+        $this->assertFalse($slice->isReadable());
+        $this->assertSame(['uri' => $this->file, 'seekable' => false, 'mode' => 'rb'], $slice->getMetadata());
+        $this->assertNull($slice->getMetadata('nope'));
+    }
+
+    public function test_an_unknown_whence_is_refused(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Unknown whence');
+
+        (new FileSlice($this->file, 0, 4))->seek(0, 99);
+    }
+
     public function test_a_file_that_shrank_ends_the_slice(): void
     {
         $slice = new FileSlice($this->file, 12, 4);
