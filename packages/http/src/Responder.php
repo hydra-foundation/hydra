@@ -228,6 +228,23 @@ final class Responder
         return $this->responses->createResponse(Status::toInt($status))->withHeader('Location', $location);
     }
 
+    /**
+     * Back to the page a form came from, which it names in a `back` field
+     * (the body, then the query string), or to $fallback when it names none,
+     * or names anywhere but a path on this site ({@see LocalPath}). A crafted
+     * form cannot send anyone elsewhere.
+     */
+    public function back(ServerRequestInterface $request, string $fallback, string $field = 'back', int|Status $status = Status::Found): ResponseInterface
+    {
+        $asked = ParsedBody::fromRequest($request)->string($field);
+
+        if ($asked === '') {
+            $asked = Query::fromRequest($request)->string($field);
+        }
+
+        return $this->redirect(LocalPath::is($asked) ? $asked : $fallback, $status);
+    }
+
     /** A response with the caching headers $cache describes; the body is untouched. */
     public function cached(ResponseInterface $response, HttpCache $cache): ResponseInterface
     {

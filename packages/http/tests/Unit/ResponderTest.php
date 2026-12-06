@@ -10,6 +10,7 @@ use Hydra\Http\Responder;
 use Hydra\Http\Status;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Message\ServerRequestInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 
@@ -25,6 +26,23 @@ final class ResponderTest extends TestCase
     {
         $psr17 = new Psr17Factory;
         return new Responder($psr17, $psr17);
+    }
+
+    public function test_back_goes_where_the_form_says_when_it_is_on_this_site(): void
+    {
+        $factory = new Psr17Factory;
+        $post = static fn (array $body, string $uri = '/x'): ServerRequestInterface => $factory->createServerRequest('POST', $uri)->withParsedBody($body);
+
+        $this->assertSame('/album/a#t', $this->responder()->back($post(['back' => '/album/a#t']), '/home')->getHeaderLine('Location'));
+        $this->assertSame('/home', $this->responder()->back($post(['back' => '//evil.example']), '/home')->getHeaderLine('Location'));
+        $this->assertSame('/home', $this->responder()->back($post([]), '/home')->getHeaderLine('Location'));
+        $this->assertSame('/home', $this->responder()->back($post(['back' => ['/a']]), '/home')->getHeaderLine('Location'));
+        $this->assertSame(302, $this->responder()->back($post([]), '/home')->getStatusCode());
+
+        // The query string when the body names nothing, and a field of the caller's naming.
+        $this->assertSame('/q', $this->responder()->back($factory->createServerRequest('GET', '/x?back=%2Fq'), '/home')->getHeaderLine('Location'));
+        $this->assertSame('/r', $this->responder()->back($post(['next' => '/r']), '/home', 'next', 303)->getHeaderLine('Location'));
+        $this->assertSame(303, $this->responder()->back($post([]), '/home', 'next', 303)->getStatusCode());
     }
 
     public function test_text_response(): void

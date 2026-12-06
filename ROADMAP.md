@@ -375,7 +375,8 @@ Building blocks with a case of their own and no milestone yet:
   skeleton writer publishes inside a transaction. Decided against Principle 3
   with the SQL helpers, when a second writer needs it.
 - **SQL helpers**, each justified by repositories that need it, never as a
-  bundle: binding a list to `IN (?)`, mapping a row to a typed entity,
+  bundle. Binding a list to `IN (?)` is done (`Placeholders`, for Soprano). Still
+  open: mapping a row to a typed entity,
   single-row inserts and updates by id with columns checked against a fixed
   list, and loading related rows for a set of ids in one query.
 
