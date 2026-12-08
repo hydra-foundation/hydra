@@ -33,6 +33,24 @@ final class HtmxRedirectMiddlewareTest extends TestCase
         $this->assertFalse($response->hasHeader('Location'));
     }
 
+    public function test_the_redirects_cookies_reach_the_browser(): void
+    {
+        // A sign-in answered with a redirect sets its remember-me cookie on
+        // it; dropped here, "Remember me" silently remembered nothing.
+        $from = $this->redirect(302, '/')
+            ->withAddedHeader('Set-Cookie', 'remember=abc; Path=/; HttpOnly')
+            ->withAddedHeader('Set-Cookie', 'other=1; Path=/')
+            ->withHeader('Cache-Control', 'no-store')
+            ->withHeader('Content-Type', 'text/plain');
+
+        $response = $this->process($this->htmxRequest(), $from);
+
+        $this->assertSame(['remember=abc; Path=/; HttpOnly', 'other=1; Path=/'], $response->getHeader('Set-Cookie'));
+        $this->assertSame('no-store', $response->getHeaderLine('Cache-Control'));
+        $this->assertStringStartsWith('text/html', $response->getHeaderLine('Content-Type'));
+        $this->assertFalse($response->hasHeader('Location'));
+    }
+
     public function test_a_browser_redirect_is_left_alone(): void
     {
         $response = $this->process($this->request(), $this->redirect(302, '/dashboard'));

@@ -36,8 +36,34 @@ final class HtmxRedirectMiddleware implements MiddlewareInterface
             return $response;
         }
 
-        return $this->respond->htmx()
+        $directive = $this->respond->htmx()
             ->redirect($response->getHeaderLine('Location'))
             ->applyTo($this->respond->html(''));
+
+        return self::carryHeaders($response, $directive);
+    }
+
+    /**
+     * The redirect's headers, onto the response that replaces it. A redirect
+     * is often what signs someone in, and what the middleware inside set on
+     * it, a remember-me cookie above all, has to reach the browser as it
+     * would have on the 302. Location goes, since the directive is how htmx
+     * is told where; the body's own Content-* are the new body's.
+     */
+    private static function carryHeaders(ResponseInterface $from, ResponseInterface $to): ResponseInterface
+    {
+        foreach ($from->getHeaders() as $name => $values) {
+            $lower = strtolower($name);
+
+            if ($lower === 'location' || str_starts_with($lower, 'content-')) {
+                continue;
+            }
+
+            $to = $lower === 'set-cookie' || !$to->hasHeader($name)
+                ? $to->withAddedHeader($name, $values)
+                : $to;
+        }
+
+        return $to;
     }
 }
