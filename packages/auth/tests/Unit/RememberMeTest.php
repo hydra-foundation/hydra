@@ -228,6 +228,43 @@ final class RememberMeTest extends TestCase
         $this->assertSame([], $response->getHeader('Set-Cookie'), 'a working cookie is left alone');
     }
 
+    public function test_an_htmx_request_signed_in_again_reloads_the_page_whole(): void
+    {
+        // The page was drawn for the session that ended, and htmx swaps only
+        // part of it: a CSRF token left outside the swap would be refused.
+        [$cookie] = $this->signInRemembered();
+
+        $response = $this->middleware($this->guard($this->session()))->process(
+            $this->request($cookie)->withHeader('HX-Request', 'true')->withHeader('HX-Boosted', 'true'),
+            $this->handler(),
+        );
+
+        $this->assertSame('true', $response->getHeaderLine('HX-Refresh'));
+    }
+
+    public function test_a_page_load_a_session_in_hand_or_a_refused_cookie_is_not_refreshed(): void
+    {
+        [$cookie, $signInId] = $this->signInRemembered();
+
+        $whole = $this->middleware($this->guard($this->session()))->process($this->request($cookie), $this->handler());
+        $this->assertFalse($whole->hasHeader('HX-Refresh'), 'a full page load draws every token already');
+
+        $session = $this->session();
+        $this->guard($session)->restore($cookie);
+        $inHand = $this->middleware($this->guard($session))->process(
+            $this->request($cookie)->withHeader('HX-Request', 'true'),
+            $this->handler(),
+        );
+        $this->assertFalse($inHand->hasHeader('HX-Refresh'), 'the session the page was drawn for is the one in hand');
+
+        $this->signIns->revoke($signInId);
+        $refused = $this->middleware($this->guard($this->session()))->process(
+            $this->request($cookie)->withHeader('HX-Request', 'true'),
+            $this->handler(),
+        );
+        $this->assertFalse($refused->hasHeader('HX-Refresh'), 'nobody was signed in');
+    }
+
     public function test_the_middleware_sets_the_cookie_remember_asked_for(): void
     {
         $guard = $this->guard($this->session());

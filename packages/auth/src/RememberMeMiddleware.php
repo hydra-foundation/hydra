@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Hydra\Auth;
 
 use DateTimeImmutable;
+use Hydra\Http\Htmx;
 use Hydra\Session\SessionConfig;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -28,6 +29,12 @@ use Throwable;
  * is always HttpOnly, and is SameSite=Lax unless the session's is Strict.
  * A store that cannot answer is logged and the request goes on signed out:
  * remembering is a convenience, never a reason to fail a page.
+ *
+ * An htmx request signed in again is answered with HX-Refresh as well. The
+ * page it came from was drawn for the session that ended, and htmx swaps only
+ * part of it: a CSRF token outside the swap (the body's hx-headers, a form, a
+ * script's copy) stays the old session's, and the next post from that page is
+ * refused as forged. The page loaded whole carries the new session's token.
  */
 final class RememberMeMiddleware implements MiddlewareInterface
 {
@@ -48,10 +55,14 @@ final class RememberMeMiddleware implements MiddlewareInterface
         $cookie = $request->getCookieParams()[$this->auth->rememberCookie] ?? null;
         $cookie = is_string($cookie) && $cookie !== '' ? $cookie : null;
         $stale = false;
+        $restored = false;
 
         if ($cookie !== null) {
             try {
-                $stale = $this->guard->user() === null && !$this->guard->restore($cookie);
+                if ($this->guard->user() === null) {
+                    $restored = $this->guard->restore($cookie);
+                    $stale = !$restored;
+                }
             } catch (Throwable $e) {
                 $this->logger->warning('Could not sign a remembered browser in: ' . $e->getMessage(), ['exception' => $e]);
             }
@@ -59,6 +70,10 @@ final class RememberMeMiddleware implements MiddlewareInterface
 
         $response = $handler->handle($request);
         $wanted = $this->guard->rememberCookie();
+
+        if ($restored && Htmx::fromRequest($request)->isHtmx()) {
+            $response = $response->withHeader('HX-Refresh', 'true');
+        }
 
         if ($wanted?->value !== null) {
             return $response->withAddedHeader('Set-Cookie', $this->header($wanted->value, $wanted->expires));
