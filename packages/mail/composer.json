@@ -27,21 +27,21 @@
     ],
     "require": {
         "php": ">=8.4",
-        "hydrakit/core": "^0.33",
+        "hydrakit/core": "^0.34",
         "psr/log": "^3.0",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0"
     },
     "require-dev": {
-        "hydrakit/event": "^0.33",
-        "hydrakit/log": "^0.33",
+        "hydrakit/event": "^0.34",
+        "hydrakit/log": "^0.34",
         "phpunit/phpunit": "^11.0"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "0.33.x-dev"
+            "dev-main": "0.34.x-dev"
         }
     }
 }
