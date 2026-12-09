@@ -14,6 +14,12 @@ final class CompiledRoute
     /** Compiled regex with named groups, anchored to the full path. */
     private readonly string $pattern;
 
+    /**
+     * The path with each placeholder as {name}, its pattern left out: what a
+     * log shows in place of a path it may not print.
+     */
+    public readonly string $template;
+
     /** @param list<class-string> $middleware PSR-15 middleware for this route, outermost first */
     public function __construct(
         public readonly string $method,
@@ -21,7 +27,7 @@ final class CompiledRoute
         public readonly mixed $target,
         public readonly array $middleware = [],
     ) {
-        $this->pattern = $this->compile($path);
+        [$this->pattern, $this->template] = $this->compile($path);
     }
 
     /**
@@ -34,6 +40,14 @@ final class CompiledRoute
     {
         if (preg_match($this->pattern, $path, $matches) !== 1) {
             return null;
+        }
+
+        // A parameter is one segment, so a pattern that can match a slash
+        // (`{rest:.+}`) does not reach into the next one.
+        foreach ($matches as $name => $value) {
+            if (is_string($name) && str_contains($value, '/')) {
+                return null;
+            }
         }
 
         // Keep only named captures, url-decoded (e.g. "john%20doe" => "john doe").
@@ -77,35 +91,97 @@ final class CompiledRoute
     }
 
     /**
-     * Turn "/users/{id}" into "#^/users/(?P<id>[^/]+)$#":
-     * literal segments are regex-escaped, {name} placeholders become named
-     * captures that stop at a slash (one path segment each).
+     * Turn "/users/{id}" into "#^/users/(?P<id>[^/]+)$#": literal segments
+     * are regex-escaped, and a {name} placeholder becomes a named capture
+     * that stops at a slash (one path segment). {name:pattern} captures only
+     * what the pattern matches, so `/album/{hash:[0-9a-f]{32}}` leaves any
+     * other value to the next route, or to a 404. The pattern is matched
+     * against the segment as sent, percent-encoding and all. It may hold
+     * braces of its own; a group in it should not capture: `(?:a|b)`.
+     *
+     * @return array{string, string} the regex, and the path as a template
      */
-    private function compile(string $path): string
+    private function compile(string $path): array
     {
-        $segments = preg_split(
-            '/(\{\w+\})/',
-            $path,
-            -1,
-            PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY
-        );
-
         $regex = '';
+        $template = '';
         $seen = [];
-        foreach ($segments as $segment) {
-            if (preg_match('/^\{(\w+)\}$/', $segment, $m) === 1) {
-                if (isset($seen[$m[1]])) {
-                    throw new \InvalidArgumentException(
-                        "Route \"{$path}\" declares parameter {{$m[1]}} more than once."
-                    );
-                }
-                $seen[$m[1]] = true;
-                $regex .= '(?P<' . $m[1] . '>[^/]+)';
-            } else {
-                $regex .= preg_quote($segment, '#');
+        $at = 0;
+        $length = strlen($path);
+
+        while ($at < $length) {
+            $open = strpos($path, '{', $at);
+
+            if ($open === false) {
+                $regex .= preg_quote(substr($path, $at), '#');
+                $template .= substr($path, $at);
+                break;
+            }
+
+            $regex .= preg_quote(substr($path, $at, $open - $at), '#');
+            $template .= substr($path, $at, $open - $at);
+            [$name, $pattern, $at] = $this->placeholder($path, $open);
+
+            if (isset($seen[$name])) {
+                throw new \InvalidArgumentException(
+                    "Route \"{$path}\" declares parameter {{$name}} more than once."
+                );
+            }
+
+            $seen[$name] = true;
+            $regex .= '(?P<' . $name . '>' . ($pattern ?? '[^/]+') . ')';
+            $template .= '{' . $name . '}';
+        }
+
+        return ['#^' . $regex . '$#', $template];
+    }
+
+    /**
+     * The placeholder that opens at $open: its name, its pattern (null for
+     * none) and where the path goes on after it. The closing brace is the
+     * one that balances the opening, so a pattern's own {32} stays inside.
+     *
+     * @return array{string, ?string, int}
+     */
+    private function placeholder(string $path, int $open): array
+    {
+        $depth = 0;
+
+        for ($i = $open, $length = strlen($path); $i < $length; $i++) {
+            if ($path[$i] === '\\') {
+                $i++;
+                continue;
+            }
+
+            if ($path[$i] === '{') {
+                $depth++;
+            } elseif ($path[$i] === '}' && --$depth === 0) {
+                break;
             }
         }
 
-        return '#^' . $regex . '$#';
+        if ($depth !== 0) {
+            throw new \InvalidArgumentException("Route \"{$path}\" opens a placeholder at offset {$open} that is never closed.");
+        }
+
+        $inner = substr($path, $open + 1, $i - $open - 1);
+
+        if (preg_match('/^(\w+)(?::(.+))?$/s', $inner, $m) !== 1) {
+            throw new \InvalidArgumentException(
+                "Route \"{$path}\" has a placeholder {{$inner}}: write {name} or {name:pattern}, the name in letters, digits and underscores."
+            );
+        }
+
+        // The regex is #-delimited: a bare # in the pattern is escaped, one
+        // already escaped is left.
+        $pattern = isset($m[2]) ? preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)#/', '$1\\#', $m[2]) : null;
+
+        if ($pattern !== null && @preg_match('#^(?:' . $pattern . ')$#', '') === false) {
+            throw new \InvalidArgumentException(
+                "Route \"{$path}\" gives {{$m[1]}} a pattern PCRE refuses ({$m[2]}): " . preg_last_error_msg() . '.'
+            );
+        }
+
+        return [$m[1], $pattern === null ? null : '(?:' . $pattern . ')', $i + 1];
     }
 }
