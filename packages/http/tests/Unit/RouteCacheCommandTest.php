@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Hydra\Http\Tests\Unit;
 
-use Hydra\Http\Console\RouteCacheClearCommand;
-use Hydra\Http\Console\RouteCacheCommand;
-use Hydra\Console\ExitCode;
 use Hydra\Console\ArrayInput;
+use Hydra\Console\ExitCode;
 use Hydra\Console\Testing\FakeOutput;
 use Hydra\Http\Attributes\Route;
+use Hydra\Http\Console\RouteCacheClearCommand;
+use Hydra\Http\Console\RouteCacheCommand;
 use Hydra\Http\RouteCache;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

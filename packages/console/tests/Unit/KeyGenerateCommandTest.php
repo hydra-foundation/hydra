@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Hydra\Console\Tests\Unit;
 
+use Hydra\Console\ArrayInput;
 use Hydra\Console\Commands\KeyGenerateCommand;
 use Hydra\Console\ExitCode;
-use Hydra\Console\ArrayInput;
 use Hydra\Console\Testing\FakeOutput;
 use Hydra\Core\Environment;
 use PHPUnit\Framework\Attributes\CoversClass;

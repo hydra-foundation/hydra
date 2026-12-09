@@ -6,8 +6,8 @@ namespace Hydra\Admin\Tests\Unit;
 
 use Hydra\Admin\Screens\PageScreen;
 use Hydra\Admin\Tests\Support\AdminHarness;
-use Hydra\Admin\Tests\Support\CrudUserSource;
 use Hydra\Admin\Tests\Support\CrudUsersModule;
+use Hydra\Admin\Tests\Support\CrudUserSource;
 use Hydra\Admin\Tests\Support\LandingModule;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;

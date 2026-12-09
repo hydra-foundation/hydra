@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Hydra\Admin\Files;
 
 use DateTimeImmutable;
-use Hydra\Admin\Widgets\Readable;
 use Hydra\Admin\Contracts\DeleteSourceInterface;
 use Hydra\Admin\Contracts\DescribesColumnsInterface;
 use Hydra\Admin\Contracts\FileHolderInterface;
@@ -16,6 +15,7 @@ use Hydra\Admin\Exceptions\WriteRejected;
 use Hydra\Admin\ModuleRegistry;
 use Hydra\Admin\Page;
 use Hydra\Admin\SourceDescription;
+use Hydra\Admin\Widgets\Readable;
 use Hydra\Filesystem\Disks;
 use Hydra\Filesystem\StoredFile;
 

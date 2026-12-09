@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Hydra\Admin\Tests\Unit;
 
-use Hydra\Console\ExitCode;
-use Hydra\Console\ArrayInput;
-use Hydra\Console\Testing\FakeOutput;
 use Hydra\Admin\Console\AdminCheckCommand;
-use Hydra\Admin\ModuleRegistry;
-use Hydra\Core\Testing\FakeContainer;
 use Hydra\Admin\Definition;
 use Hydra\Admin\Field;
+use Hydra\Admin\ModuleRegistry;
 use Hydra\Admin\Tests\Support\ArraySource;
 use Hydra\Admin\Tests\Support\DeclaredModule;
 use Hydra\Admin\Tests\Support\DescribedSource;
 use Hydra\Admin\Tests\Support\DescribedUsersModule;
 use Hydra\Admin\Tests\Support\LandingModule;
 use Hydra\Admin\Tests\Support\UsersModule;
+use Hydra\Console\ArrayInput;
+use Hydra\Console\ExitCode;
+use Hydra\Console\Testing\FakeOutput;
+use Hydra\Core\Testing\FakeContainer;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

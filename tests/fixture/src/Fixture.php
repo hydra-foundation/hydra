@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Hydra\Tests\Fixture;
 
+use Hydra\Admin\AdminServiceProvider;
 use Hydra\Auth\AuthConfig;
+use Hydra\Auth\AuthenticateMiddleware;
 use Hydra\Auth\AuthServiceProvider;
 use Hydra\Auth\Contracts\HasherInterface;
 use Hydra\Authorization\AuthorizationServiceProvider;
@@ -29,8 +31,6 @@ use Hydra\Tests\Fixture\Entities\Role;
 use Hydra\Tests\Fixture\Providers\FixtureServiceProvider;
 use Hydra\Throttle\ThrottleConfig;
 use Hydra\Throttle\ThrottleServiceProvider;
-use Hydra\Admin\AdminServiceProvider;
-use Hydra\Auth\AuthenticateMiddleware;
 use PDO;
 use Psr\Log\LoggerInterface;
 

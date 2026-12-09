@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Hydra\Event\Tests\Unit;
 
+use Hydra\Core\Testing\FakeContainer;
 use Hydra\Event\Dispatcher;
 use Hydra\Event\EventServiceProvider;
 use Hydra\Event\ListenerProvider;
-use Hydra\Core\Testing\FakeContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;

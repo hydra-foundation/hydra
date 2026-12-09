@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Hydra\Http\Tests\Unit;
 
 use Hydra\Http\Exceptions\BadRequestException;
-use Hydra\Http\ParsedBody;
 use Hydra\Http\ParseBodyMiddleware;
+use Hydra\Http\ParsedBody;
 use Hydra\Http\Testing\FakeHandler;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;

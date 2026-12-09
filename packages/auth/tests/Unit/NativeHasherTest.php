@@ -26,13 +26,6 @@ final class NativeHasherTest extends HasherContractTestCase
         return new NativeHasher(new AuthConfig(hashCost: 4));
     }
 
-
-
-
-
-
-
-
     public function test_needs_rehash_is_true_when_the_cost_increased(): void
     {
         // Hash at cost 4, then raise the policy to 6: the old hash is now weaker

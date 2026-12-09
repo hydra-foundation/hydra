@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Hydra\Nyholm\Tests\Unit;
 
+use Hydra\Core\Testing\FakeContainer;
 use Hydra\Http\Contracts\ServerRequestProviderInterface;
 use Hydra\Nyholm\NyholmRequestProvider;
 use Hydra\Nyholm\NyholmServiceProvider;
-use Hydra\Core\Testing\FakeContainer;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

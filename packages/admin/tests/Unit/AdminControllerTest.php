@@ -7,14 +7,14 @@ namespace Hydra\Admin\Tests\Unit;
 use Hydra\Admin\AdminController;
 use Hydra\Admin\Tests\Support\AdminHarness;
 use Hydra\Admin\Tests\Support\CreateOnlyUsersModule;
-use Hydra\Admin\Tests\Support\CrudUserSource;
 use Hydra\Admin\Tests\Support\CrudUsersModule;
+use Hydra\Admin\Tests\Support\CrudUserSource;
 use Hydra\Authorization\Exceptions\AuthorizationException;
 use Hydra\Http\Exceptions\NotFoundException;
 use Hydra\Http\HtmxResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Psr\Http\Message\ResponseInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * The controller behind every generated route, exercised through the package's

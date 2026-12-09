@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Hydra\Admin\Tests\Unit;
 
-use Hydra\Console\ExitCode;
-use Hydra\Console\ArrayInput;
-use Hydra\Console\Testing\FakeOutput;
+use Hydra\Admin\AdminServiceProvider;
 use Hydra\Admin\Console\AdminRoutesCommand;
 use Hydra\Admin\ModuleRegistry;
-use Hydra\Core\Testing\FakeContainer;
 use Hydra\Admin\Tests\Support\ArrayWritableSource;
-use Hydra\Admin\Tests\Support\CrudUserSource;
 use Hydra\Admin\Tests\Support\CrudUsersModule;
+use Hydra\Admin\Tests\Support\CrudUserSource;
 use Hydra\Admin\Tests\Support\EditableUsersModule;
 use Hydra\Admin\Tests\Support\LandingModule;
 use Hydra\Admin\Tests\Support\TypoModule;
 use Hydra\Admin\Tests\Support\TypoWidgetModule;
 use Hydra\Admin\Tests\Support\WidgetDashboardModule;
-use Hydra\Admin\AdminServiceProvider;
+use Hydra\Console\ArrayInput;
+use Hydra\Console\ExitCode;
+use Hydra\Console\Testing\FakeOutput;
+use Hydra\Core\Testing\FakeContainer;
 use Hydra\Http\CspNonce;
 use Hydra\View\PhpView;
 use PHPUnit\Framework\Attributes\CoversClass;

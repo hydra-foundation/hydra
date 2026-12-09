@@ -10,8 +10,8 @@ use DOMXPath;
 use Hydra\CommonMark\CommonMarkRenderer;
 use Hydra\CommonMark\MarkdownOptions;
 use Hydra\View\HtmlView;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -10,9 +10,9 @@ use Hydra\Http\Responder;
 use Hydra\Http\Status;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Psr\Http\Message\ServerRequestInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * The response factory every controller builds through: the content type and

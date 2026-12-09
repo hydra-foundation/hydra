@@ -8,10 +8,10 @@ use DateTimeImmutable;
 use DOMDocument;
 use DOMXPath;
 use Hydra\Seo\Sitemap;
-use InvalidArgumentException;
-use LengthException;
 use Hydra\Seo\Url;
 use Hydra\Seo\Xml;
+use InvalidArgumentException;
+use LengthException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

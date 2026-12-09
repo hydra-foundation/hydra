@@ -8,13 +8,13 @@ use Hydra\Admin\Criteria;
 use Hydra\Admin\Notice;
 use Hydra\Admin\Renderer;
 use Hydra\Admin\Tests\Support\AdminHarness;
-use Hydra\Admin\Tests\Support\CrudUserSource;
 use Hydra\Admin\Tests\Support\CrudUsersModule;
+use Hydra\Admin\Tests\Support\CrudUserSource;
 use Hydra\Admin\ViewModels\ListViewModel;
 use Hydra\Http\Status;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Psr\Http\Message\ResponseInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * One screen at three depths. What separates them is the htmx target, and what

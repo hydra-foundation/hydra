@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Hydra\Validation\Tests\Unit;
 
 use Hydra\Validation\Context;
-use Hydra\Validation\Result;
 use Hydra\Validation\Contracts\RuleInterface;
+use Hydra\Validation\Result;
 use Hydra\Validation\Rules\MaxLength;
 use Hydra\Validation\Rules\MinLength;
 use Hydra\Validation\Rules\Nullable;

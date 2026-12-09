@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Hydra\Broadcast\Tests\Unit;
 
+use Closure;
 use Hydra\Broadcast\Drivers\Channel;
 use Hydra\Broadcast\Drivers\RedisBroadcaster;
 use Hydra\Core\Testing\FrozenClock;
 use Hydra\Log\Testing\CapturingLogger;
-use Closure;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
