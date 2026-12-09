@@ -147,7 +147,7 @@ final class Router implements RequestHandlerInterface, PathRedactorInterface
                 $names = $this->sensitive($route->target);
             } catch (ReflectionException) {
                 // A target that cannot be read gets every parameter masked.
-                return $route->path;
+                return $route->template;
             }
 
             return $names === [] ? $request->getUri()->getPath() : $route->mask($path, $names);

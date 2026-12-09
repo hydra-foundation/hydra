@@ -113,6 +113,17 @@ final class RouterRedactionTest extends TestCase
         $this->assertSame('/other/{id}', $router->redact($this->request('GET', '/other/1')));
     }
 
+    public function test_a_masked_path_names_the_parameter_without_its_pattern(): void
+    {
+        $router = $this->router()
+            ->get('/reset/{token:[0-9a-f]{64}}', [TokenController::class, 'accept'])
+            ->get('/gone/{token:[0-9a-f]{64}}', ['Missing\\Controller', 'accept']);
+        $token = str_repeat('ab', 32);
+
+        $this->assertSame('/reset/{token}', $router->redact($this->request('GET', "/reset/{$token}")));
+        $this->assertSame('/gone/{token}', $router->redact($this->request('GET', "/gone/{$token}")));
+    }
+
     private function router(): Router
     {
         return new Router($this->createStub(ContainerInterface::class));

@@ -64,6 +64,21 @@ final class RouterTest extends TestCase
         $this->assertSame($expected, $response);
     }
 
+    public function test_a_value_its_pattern_refuses_goes_on_to_the_next_route(): void
+    {
+        $byHash = $this->createStub(ResponseInterface::class);
+        $random = $this->createStub(ResponseInterface::class);
+        $router = new Router($this->container());
+        $router->get('/play/{hash:[0-9a-f]{32}}', fn (): ResponseInterface => $byHash);
+        $router->get('/play/random', fn (): ResponseInterface => $random);
+
+        $this->assertSame($byHash, $router->handle($this->request('GET', '/play/' . md5('x'))));
+        $this->assertSame($random, $router->handle($this->request('GET', '/play/random')));
+
+        $this->expectException(NotFoundException::class);
+        $router->handle($this->request('GET', '/play/nope'));
+    }
+
     public function test_unknown_path_throws_not_found(): void
     {
         $router = new Router($this->container());
