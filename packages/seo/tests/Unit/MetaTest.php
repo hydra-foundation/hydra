@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Hydra\Seo\Tests\Unit;
 
+use DateTimeImmutable;
 use Hydra\Seo\Image;
 use Hydra\Seo\Meta;
 use Hydra\Seo\SiteMeta;
-use DateTimeImmutable;
+use Hydra\Seo\Url;
 use Hydra\View\HtmlView;
 use InvalidArgumentException;
-use Hydra\Seo\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

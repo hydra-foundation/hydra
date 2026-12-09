@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Hydra\Admin\Tests\Unit;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Hydra\Admin\Field;
 use Hydra\Admin\FieldType;
 use Hydra\Admin\Flag;
-use DateTimeImmutable;
-use DateTimeZone;
 use Hydra\Admin\Surface;
 use Hydra\View\HtmlView;
 use LogicException;

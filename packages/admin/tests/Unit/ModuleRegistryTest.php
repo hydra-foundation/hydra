@@ -4,27 +4,27 @@ declare(strict_types=1);
 
 namespace Hydra\Admin\Tests\Unit;
 
+use Hydra\Admin\Blueprint;
 use Hydra\Admin\Contracts\CreateSourceInterface;
 use Hydra\Admin\Contracts\UpdateSourceInterface;
-use Hydra\Admin\Blueprint;
 use Hydra\Admin\Criteria;
 use Hydra\Admin\Definition;
 use Hydra\Admin\Field;
 use Hydra\Admin\ModuleRegistry;
 use Hydra\Admin\Screens\DeleteScreen;
 use Hydra\Admin\Screens\ShowScreen;
-use Hydra\Core\Testing\FakeContainer;
-use Hydra\Admin\Tests\Support\ArrayWritableSource;
 use Hydra\Admin\Tests\Support\ArrayRowSource;
 use Hydra\Admin\Tests\Support\ArraySource;
+use Hydra\Admin\Tests\Support\ArrayWritableSource;
 use Hydra\Admin\Tests\Support\DeclaredModule;
 use Hydra\Admin\Tests\Support\EditableUsersModule;
-use LogicException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use RuntimeException;
 use Hydra\Admin\Tests\Support\UsersModule;
 use Hydra\Admin\Tests\Support\ViewableUsersModule;
+use Hydra\Core\Testing\FakeContainer;
+use LogicException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * Mapping a request back to the screen that answers it, and the capability

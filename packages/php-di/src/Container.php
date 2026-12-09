@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Hydra\PhpDi;
 
-use DI\Container as PhpDiContainer;
-use Hydra\Core\Contracts\ContainerInterface;
-
 use function DI\autowire;
+
+use DI\Container as PhpDiContainer;
+
 use function DI\factory;
+
+use Hydra\Core\Contracts\ContainerInterface;
 
 /**
  * The default adapter, backed by PHP-DI.

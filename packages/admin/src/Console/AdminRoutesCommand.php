@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Hydra\Admin\Console;
 
-use Hydra\Console\Attributes\AsCommand;
-use Hydra\Console\Command;
-use Hydra\Console\Contracts\InputInterface;
-use Hydra\Console\Contracts\OutputInterface;
-use Hydra\Console\ExitCode;
 use Hydra\Admin\Blueprint;
 use Hydra\Admin\Contracts\ScreenInterface;
 use Hydra\Admin\ModuleRegistry;
@@ -16,6 +11,11 @@ use Hydra\Admin\ModuleScanner;
 use Hydra\Admin\Screens\DashboardScreen;
 use Hydra\Admin\Screens\PageScreen;
 use Hydra\Admin\Screens\WidgetScreen;
+use Hydra\Console\Attributes\AsCommand;
+use Hydra\Console\Command;
+use Hydra\Console\Contracts\InputInterface;
+use Hydra\Console\Contracts\OutputInterface;
+use Hydra\Console\ExitCode;
 use Hydra\View\Contracts\ViewInterface;
 
 /**

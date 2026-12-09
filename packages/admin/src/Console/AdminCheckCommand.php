@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Hydra\Admin\Console;
 
-use Hydra\Console\Attributes\AsCommand;
-use Hydra\Console\Command;
-use Hydra\Console\Contracts\InputInterface;
-use Hydra\Console\Contracts\OutputInterface;
-use Hydra\Console\ExitCode;
 use Hydra\Admin\Blueprint;
 use Hydra\Admin\Contracts\DescribesColumnsInterface;
 use Hydra\Admin\Field;
 use Hydra\Admin\ModuleRegistry;
 use Hydra\Admin\SourceDescription;
+use Hydra\Console\Attributes\AsCommand;
+use Hydra\Console\Command;
+use Hydra\Console\Contracts\InputInterface;
+use Hydra\Console\Contracts\OutputInterface;
+use Hydra\Console\ExitCode;
 use Throwable;
 
 /**

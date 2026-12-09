@@ -154,7 +154,6 @@ final class DefinitionTest extends TestCase
         $this->assertSame('new', $blueprint->screen('create')?->path());
     }
 
-
     /**
      * An export screen that routes, gates and puts a button on the list, and
      * then has nothing to read or nothing to write, fails at the moment a

@@ -24,8 +24,8 @@ use Hydra\Event\Testing\FakeDispatcher;
 use Hydra\Http\ClientIpResolver;
 use Hydra\Session\Stores\ArraySessionStore;
 use Hydra\Throttle\Exceptions\TooManyRequestsException;
-use Hydra\Throttle\RateLimitPolicy;
 use Hydra\Throttle\RateLimiter;
+use Hydra\Throttle\RateLimitPolicy;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

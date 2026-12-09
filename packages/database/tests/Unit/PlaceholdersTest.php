@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Hydra\Database\Tests\Unit;
 
-use Hydra\Database\Placeholders;
 use Hydra\Database\PdoConnection;
+use Hydra\Database\Placeholders;
 use InvalidArgumentException;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;

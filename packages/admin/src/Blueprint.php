@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Hydra\Admin;
 
-use Hydra\Admin\Screens\FormScreen;
 use Hydra\Admin\Contracts\ScreenInterface;
 use Hydra\Admin\Contracts\SourceInterface;
+use Hydra\Admin\Screens\FormScreen;
 
 /**
  * The compiled, read-only form of a Definition: the receipt. Routes, navigation,

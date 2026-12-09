@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Hydra\Admin\Files;
 
-use Hydra\Admin\Widgets\Readable;
 use Hydra\Admin\Contracts\ModuleActionInterface;
+use Hydra\Admin\Widgets\Readable;
 use Hydra\Filesystem\Disks;
 use Psr\Log\LoggerInterface;
 use Throwable;

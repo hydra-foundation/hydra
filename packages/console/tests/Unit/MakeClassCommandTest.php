@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Hydra\Console\Tests\Unit;
 
+use Hydra\Console\ArrayInput;
+use Hydra\Console\Commands\MakeClassCommand;
 use Hydra\Console\Contracts\OutputInterface;
 use Hydra\Console\ExitCode;
-use Hydra\Console\ArrayInput;
 use Hydra\Console\Testing\FakeOutput;
-use Hydra\Console\Commands\MakeClassCommand;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

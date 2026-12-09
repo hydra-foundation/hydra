@@ -13,8 +13,8 @@ use Hydra\Auth\Events\TwoFactorChallenged;
 use Hydra\Auth\Events\TwoFactorFailed;
 use Hydra\Session\Contracts\SessionInterface;
 use Hydra\Throttle\Exceptions\TooManyRequestsException;
-use Hydra\Throttle\RateLimitPolicy;
 use Hydra\Throttle\RateLimiter;
+use Hydra\Throttle\RateLimitPolicy;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Hydra\Session\Tests\Unit;
 
-use Hydra\Session\SessionConfig;
-use Hydra\Session\Stores\NativeSessionStore;
 use Hydra\Session\Contracts\SessionInterface;
 use Hydra\Session\Contracts\SessionLifecycleInterface;
+use Hydra\Session\SessionConfig;
+use Hydra\Session\Stores\NativeSessionStore;
 use Hydra\Session\Stores\SessionStore;
 use Hydra\Session\Testing\SessionContractTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -98,12 +98,6 @@ final class NativeSessionStoreTest extends SessionContractTestCase
         $this->assertSame(42, $next->get('user_id'));
         $this->assertSame('saved', $next->flashed('status'));
     }
-
-
-
-
-
-
 
     public function test_id_is_the_native_session_id_between_start_and_save(): void
     {

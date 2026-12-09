@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Hydra\Validation\Tests\Unit;
 
+use Exception;
 use Hydra\Validation\Context;
 use Hydra\Validation\Rules\Date;
 use Hydra\Validation\Rules\DateRange;
 use Hydra\Validation\Rules\ParsesDates;
-use Exception;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Hydra\Console\Commands;
 
+use DateTimeImmutable;
+use Hydra\Console\Argument;
 use Hydra\Console\Attributes\AsCommand;
 use Hydra\Console\Command;
 use Hydra\Console\Contracts\InputInterface;
 use Hydra\Console\Contracts\OutputInterface;
 use Hydra\Console\ExitCode;
-use Hydra\Console\Argument;
-use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 
 /**

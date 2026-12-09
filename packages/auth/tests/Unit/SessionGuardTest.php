@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Hydra\Auth\Tests\Unit;
 
 use Hydra\Auth\AuthConfig;
-use Hydra\Auth\NativeHasher;
 use Hydra\Auth\Events\Attempting;
 use Hydra\Auth\Events\LoggedIn;
 use Hydra\Auth\Events\LoggedOut;
 use Hydra\Auth\Events\LoginFailed;
+use Hydra\Auth\NativeHasher;
 use Hydra\Auth\SessionGuard;
 use Hydra\Auth\Testing\ArrayUserProvider;
 use Hydra\Auth\Testing\FakeHasher;
 use Hydra\Auth\Testing\FakeUser;
 use Hydra\Event\Testing\FakeDispatcher;
 use Hydra\Session\Stores\ArraySessionStore;
-use PHPUnit\Framework\Attributes\CoversClass;
 use LogicException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**

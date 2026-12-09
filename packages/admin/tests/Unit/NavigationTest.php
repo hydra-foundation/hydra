@@ -7,10 +7,10 @@ namespace Hydra\Admin\Tests\Unit;
 use Hydra\Admin\ModuleRegistry;
 use Hydra\Admin\Navigation;
 use Hydra\Admin\Tests\Support\AdminsOnlyGate;
-use Hydra\Core\Testing\FakeContainer;
 use Hydra\Admin\Tests\Support\ArraySource;
 use Hydra\Admin\Tests\Support\DashboardModule;
 use Hydra\Admin\Tests\Support\UsersModule;
+use Hydra\Core\Testing\FakeContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

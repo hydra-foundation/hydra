@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Hydra\Http\Tests\Unit;
 
+use Hydra\Core\Testing\FakeContainer;
 use Hydra\Http\ParseBodyMiddleware;
 use Hydra\Http\Responder;
 use Hydra\Http\Testing\Client;
 use Hydra\Http\Testing\FakeHandler;
 use Hydra\Http\Testing\RequestPreparer;
 use Hydra\Http\Testing\TestResponse;
-use Hydra\Core\Testing\FakeContainer;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\Response;
-use PHPUnit\Framework\AssertionFailedError;
-use PHPUnit\Framework\Attributes\CoversClass;
 use Nyholm\Psr7\Stream;
 use Nyholm\Psr7\UploadedFile;
+use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestFactoryInterface;

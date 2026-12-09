@@ -7,8 +7,8 @@ namespace Hydra\Scheduler;
 use Hydra\Core\Contracts\ContainerInterface;
 use Hydra\Core\Contracts\ExceptionReporterInterface;
 use Hydra\Core\Environment;
-use Hydra\Scheduler\Contracts\RunLogInterface;
 use Hydra\Core\Providers\ServiceProvider;
+use Hydra\Scheduler\Contracts\RunLogInterface;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 

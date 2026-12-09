@@ -8,8 +8,8 @@ use Hydra\Authorization\Contracts\GateInterface;
 use Hydra\Authorization\Exceptions\AuthorizationException;
 use Hydra\Authorization\Testing\FakeGate;
 use Hydra\Authorization\Testing\GateContractTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The fake against the same contract the real gate answers, plus the recording

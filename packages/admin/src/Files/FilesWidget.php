@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Hydra\Admin\Files;
 
-use Hydra\Admin\Widgets\Readable;
 use Hydra\Admin\Contracts\PresenterInterface;
 use Hydra\Admin\ModuleRegistry;
+use Hydra\Admin\Widgets\Readable;
 
 /**
  * The dashboard's card for stored files: how many and how much on each disk,
